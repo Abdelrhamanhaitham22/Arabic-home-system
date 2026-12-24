@@ -758,12 +758,57 @@ footer .teacher-link {
 .videos-heading p {
   font-size: 15px;
 }
-.video-grid {
+.video-slider {
+  max-width: 800px;
+  margin-inline: auto;
+}
+.video-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: var(--radius);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .video-track {
+    scroll-behavior: smooth;
+  }
+}
+.video-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 18px;
+  font: 700 15px var(--display);
+}
+.video-navigation button {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
-  gap: 24px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--on);
+  background: var(--accent);
+}
+.video-navigation button:first-child .icon {
+  rotate: 180deg;
+}
+.video-navigation button:disabled {
+  color: var(--muted);
+  background: var(--tint);
+  cursor: default;
+}
+.video-navigation button:enabled:hover {
+  transform: scale(1.08);
 }
 .video-card {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow-wrap: anywhere;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -1125,6 +1170,9 @@ a.button:hover {
   }
   .videos-heading {
     gap: 8px;
+  }
+  .video-card video {
+    aspect-ratio: 1;
   }
   footer .wrap {
     flex-wrap: wrap;

@@ -210,6 +210,8 @@ const copy = {
     trueFalse: "صح أم خطأ",
     multipleChoice: "اختيار من متعدد",
     videosTitle: "شاهد وتعلّم",
+    previousVideo: "الفيديو السابق",
+    nextVideo: "الفيديو التالي",
     videosBody: "مقاطع مختارة تساعدك على الاقتراب من اللغة العربية كل يوم.",
     videosEmpty: "ستظهر المقاطع التعليمية هنا قريباً.",
     videoUnavailable: "تعذر تحميل المقاطع حالياً.",
@@ -295,6 +297,8 @@ const copy = {
     trueFalse: "Верно или неверно",
     multipleChoice: "Выбор ответа",
     videosTitle: "Смотрите и учитесь",
+    previousVideo: "Предыдущее видео",
+    nextVideo: "Следующее видео",
     videosBody:
       "Подборка видео, которая помогает каждый день быть ближе к арабскому языку.",
     videosEmpty: "Учебные видео скоро появятся здесь.",
@@ -404,8 +408,6 @@ function Home({ language, t }: { language: Language; t: Copy }) {
       .then((body) => setVideos(body as unknown as HomepageVideo[]))
       .catch(() => setVideoError(true));
   }, []);
-  const localized = (video: HomepageVideo, field: "title" | "description") =>
-    languageValue(video, field, language);
   return (
     <div className="home-page">
       <NileHome t={t} />
@@ -417,19 +419,7 @@ function Home({ language, t }: { language: Language; t: Copy }) {
         {videoError ? (
           <div className="video-notice">{t.videoUnavailable}</div>
         ) : videos.length ? (
-          <div className="video-grid">
-            {videos.map((video) => (
-              <article className="video-card" key={video.id}>
-                <video controls preload="metadata" src={video.video_url} />
-                <div className="video-card-copy">
-                  <h3>{localized(video, "title")}</h3>
-                  {localized(video, "description") && (
-                    <p>{localized(video, "description")}</p>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+          <VideoSlider videos={videos} language={language} t={t} />
         ) : (
           <div className="video-notice">{t.videosEmpty}</div>
         )}
@@ -438,12 +428,101 @@ function Home({ language, t }: { language: Language; t: Copy }) {
   );
 }
 
-function languageValue(
-  video: HomepageVideo,
-  field: "title" | "description",
-  language: Language,
-) {
-  return video[`${field}_${language}`];
+function VideoSlider({
+  videos,
+  language,
+  t,
+}: {
+  videos: HomepageVideo[];
+  language: Language;
+  t: Copy;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const dragStart = useRef<number | null>(null);
+  const [active, setActive] = useState(0);
+  const direction = language === "ar" ? -1 : 1;
+
+  function move(step: number) {
+    const row = track.current;
+    if (row) {
+      row.scrollTo({ left: direction * (active + step) * row.clientWidth });
+    }
+  }
+
+  function updateSlide() {
+    const row = track.current;
+    if (!row || !row.clientWidth) return;
+    const index = Math.round(Math.abs(row.scrollLeft) / row.clientWidth);
+    if (index === active || index >= videos.length) return;
+    row.children[active]?.querySelector("video")?.pause();
+    setActive(index);
+  }
+
+  return (
+    <div className="video-slider" role="region" aria-label={t.videosTitle}>
+      <div
+        className="video-track"
+        ref={track}
+        onScroll={updateSlide}
+        onPointerDown={(event) => {
+          dragStart.current = null;
+          if (event.pointerType !== "mouse" || event.button !== 0) return;
+          // Leave the native playback controls and seek bar alone.
+          const player = event.currentTarget.querySelector("article:not([inert]) video");
+          if (player && event.clientY < player.getBoundingClientRect().bottom - 70) {
+            dragStart.current = event.clientX;
+          }
+        }}
+        onPointerUp={(event) => {
+          if (dragStart.current === null) return;
+          const distance = event.clientX - dragStart.current;
+          dragStart.current = null;
+          if (Math.abs(distance) > 50) move(-direction * Math.sign(distance));
+        }}
+      >
+        {videos.map((video, index) => {
+          const title = video[`title_${language}`];
+          const description = video[`description_${language}`];
+          return (
+            <article className="video-card" key={video.id} inert={index !== active}>
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                src={video.video_url}
+                aria-label={title}
+              />
+              <div className="video-card-copy">
+                <h3>{title}</h3>
+                {description && <p>{description}</p>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {videos.length > 1 && (
+        <div className="video-navigation">
+          <button
+            aria-label={t.previousVideo}
+            disabled={active === 0}
+            onClick={() => move(-1)}
+          >
+            <Icon name="arrow" />
+          </button>
+          <span dir="ltr" aria-live="polite" aria-atomic="true">
+            {active + 1} / {videos.length}
+          </span>
+          <button
+            aria-label={t.nextVideo}
+            disabled={active === videos.length - 1}
+            onClick={() => move(1)}
+          >
+            <Icon name="arrow" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 function Field({
   label,
