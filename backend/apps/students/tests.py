@@ -130,6 +130,25 @@ class StudentRegistrationApiTests(TestCase):
         self.assertEqual(Student.objects.count(), 1)
         self.assertEqual(Student.objects.get().level, self.level_five)
 
+    def test_registration_saves_english_and_french_preferences(self):
+        for language in ("en", "fr"):
+            with self.subTest(language=language):
+                response = self.client.post(
+                    "/api/students/register/",
+                    {
+                        "full_name": "Test Student",
+                        "phone_number": "+20101234567",
+                        "address": "Cairo",
+                        "passport_number": f"TEST-{language}",
+                        "level_id": self.level_five.id,
+                        "preferred_language": language,
+                    },
+                    format="json",
+                )
+                self.assertEqual(response.status_code, 201)
+                student = Student.objects.get(student_code=response.data["student_code"])
+                self.assertEqual(student.preferred_language, language)
+
     def test_registration_requires_level(self):
         response = self.client.post(
             "/api/students/register/",

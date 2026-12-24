@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Header, Footer, NileHome, Icon } from "./Nile";
+import { Header, Footer, NileHome, Icon, LanguageOptions } from "./Nile";
+import { copy, isLanguage, type Copy, type Language } from "./languages";
 import "./App.css";
 
-export type Language = "ar" | "ru";
 type AssessmentStatus =
   | "incomplete"
   | "awaiting_exam"
@@ -75,8 +75,12 @@ type HomepageVideo = {
   id: number;
   title_ar: string;
   title_ru: string;
+  title_en?: string;
+  title_fr?: string;
   description_ar: string;
   description_ru: string;
+  description_en?: string;
+  description_fr?: string;
   video_url: string;
 };
 type AttemptQuestion = {
@@ -179,182 +183,6 @@ async function readResponse(response: Response): Promise<ApiObject> {
   }
 }
 
-const copy = {
-  ar: {
-    home: "الرئيسية",
-    register: "التسجيل",
-    results: "النتائج",
-    teacher: "بوابة المعلم",
-    exams: "الاختبارات",
-    arabic: "العربية",
-    russian: "Русский",
-    navigation: "القائمة الرئيسية",
-    dark: "الوضع الداكن",
-    light: "الوضع الفاتح",
-    scene: "قارب على نهر النيل وقت الغروب",
-    eyebrow: "مركز بيت العربية لتعليم اللغة العربية",
-    hero: "تعلّم العربية",
-    accent: "بثقة وطلاقة",
-    heroBody: "سجّل مرة واحدة واحصل على رمزك الطلابي الدائم للوصول إلى اختباراتك ونتائجك في أي وقت.",
-    start: "ابدأ التسجيل",
-    check: "تحقّق من نتيجتك",
-    services: "خدمات الطلاب",
-    cards: {
-      register: ["تسجيل طالب جديد", "أنشئ ملفك واحصل على رمزك الطلابي الدائم."],
-      exams: ["الاختبارات الإلكترونية", "اطّلع على اختباراتك المتاحة وابدأ الحل."],
-      results: ["نتائج الاختبارات", "راجع درجاتك وتفاصيل كل اختبار."],
-    },
-    codeInfo: "أدخل رمزك الطلابي المكوّن من ثمانية أرقام.",
-    searchExams: "عرض الاختبارات",
-    total: "المجموع النهائي",
-    trueFalse: "صح أم خطأ",
-    multipleChoice: "اختيار من متعدد",
-    videosTitle: "شاهد وتعلّم",
-    previousVideo: "الفيديو السابق",
-    nextVideo: "الفيديو التالي",
-    videosBody: "مقاطع مختارة تساعدك على الاقتراب من اللغة العربية كل يوم.",
-    videosEmpty: "ستظهر المقاطع التعليمية هنا قريباً.",
-    videoUnavailable: "تعذر تحميل المقاطع حالياً.",
-    registerTitle: "أنشئ ملفك الطلابي",
-    registerBody:
-      "أدخل بياناتك كما تظهر في وثائقك. سنرسل لك رمزاً دائماً بعد التسجيل.",
-    fullName: "الاسم الكامل",
-    phone: "رقم الهاتف",
-    address: "العنوان",
-    passport: "رقم جواز السفر",
-    language: "لغة العرض المفضلة",
-    choose: "اختر اللغة",
-    submit: "إتمام التسجيل",
-    registering: "جارٍ التسجيل…",
-    yourCode: "رمزك الطلابي الدائم",
-    saveCode:
-      "احتفظ بهذا الرمز. ستحتاج إليه كلما أردت التحقق من نتائج اختباراتك.",
-    copy: "نسخ الرمز",
-    registerAnother: "تسجيل طالب آخر",
-    resultsTitle: "اعرف نتيجتك",
-    code: "الرمز الطلابي",
-    codeHint: "مثال: 12345678",
-    search: "عرض النتيجة",
-    searching: "جارٍ البحث…",
-    student: "الطالب",
-    currentLevel: "المستوى الحالي",
-    noLevel: "غير محدد",
-    published: "نتائج منشورة",
-    noResults: "لم تُنشر نتيجة بعد",
-    noResultsBody: "ستظهر نتائجك هنا فور اعتمادها.",
-    exam: "الاختبار",
-    level: "المستوى",
-    chooseLevel: "اختر المستوى",
-    resultSections: "درجات الأقسام",
-    teacherFeedback: "ملاحظات المعلم",
-    notFound: "لم نعثر على هذا الرمز",
-    footer: "نتعلم اليوم لنفتح أبواب الغد.",
-    examTitle: "اختباراتك الإلكترونية",
-    startExam: "ابدأ الاختبار",
-    resumeExam: "استكمال الاختبار",
-    submitExam: "تسليم الاختبار",
-    confirmSubmitExam: "هل أنت موافق على تسليم الاختبار؟",
-    examSubmitted: "تم تسليم الاختبار. نتيجتك:",
-    question: "السؤال",
-    answered: "تمت الإجابة",
-    unanswered: "لم تتم الإجابة",
-    correct: "صحيح",
-    wrong: "خطأ",
-    timeLeft: "الوقت المتبقي",
-    score: "النتيجة",
-    back: "السابق",
-    next: "التالي",
-    noExams: "لا توجد اختبارات متاحة حالياً.",
-    examAlreadySubmitted: "لقد سلّمت هذا الاختبار بالفعل. لإعادة المحاولة، اطلب من الإدارة حذف نتيجتك أولاً.",
-  },
-  ru: {
-    home: "Главная",
-    register: "Регистрация",
-    results: "Результаты",
-    teacher: "Учителям",
-    exams: "Экзамены",
-    arabic: "العربية",
-    russian: "Русский",
-    navigation: "Главное меню",
-    dark: "Тёмная тема",
-    light: "Светлая тема",
-    scene: "Парусник на Ниле на закате",
-    eyebrow: "Центр арабского языка",
-    hero: "Арабский язык",
-    accent: "легко и уверенно",
-    heroBody: "Зарегистрируйтесь один раз и получите постоянный код для доступа к экзаменам и результатам.",
-    start: "Регистрация",
-    check: "Мои результаты",
-    services: "Сервисы для студентов",
-    cards: {
-      register: ["Новый студент", "Получите постоянный код студента."],
-      exams: ["Онлайн-экзамены", "Выберите доступный экзамен и начните."],
-      results: ["Ваши результаты", "Посмотрите оценки по разделам экзамена."],
-    },
-    codeInfo: "Введите восьмизначный код студента.",
-    searchExams: "Найти экзамены",
-    total: "Итоговая оценка",
-    trueFalse: "Верно или неверно",
-    multipleChoice: "Выбор ответа",
-    videosTitle: "Смотрите и учитесь",
-    previousVideo: "Предыдущее видео",
-    nextVideo: "Следующее видео",
-    videosBody:
-      "Подборка видео, которая помогает каждый день быть ближе к арабскому языку.",
-    videosEmpty: "Учебные видео скоро появятся здесь.",
-    videoUnavailable: "Сейчас не удалось загрузить видео.",
-    registerTitle: "Создайте профиль студента",
-    registerBody:
-      "Введите данные так, как они указаны в документах. После регистрации вы получите постоянный код.",
-    fullName: "Полное имя",
-    phone: "Номер телефона",
-    address: "Адрес",
-    passport: "Номер паспорта",
-    language: "Язык интерфейса",
-    choose: "Выберите язык",
-    submit: "Завершить регистрацию",
-    registering: "Регистрация…",
-    yourCode: "Ваш постоянный код",
-    saveCode: "Сохраните этот код для проверки результатов.",
-    copy: "Скопировать код",
-    registerAnother: "Зарегистрировать ещё",
-    resultsTitle: "Проверьте результат",
-    code: "Код студента",
-    codeHint: "Например: 12345678",
-    search: "Показать результат",
-    searching: "Поиск…",
-    student: "Студент",
-    currentLevel: "Текущий уровень",
-    noLevel: "Не назначен",
-    published: "Опубликованные результаты",
-    noResults: "Результатов пока нет",
-    noResultsBody: "Результат появится здесь после публикации.",
-    exam: "Экзамен",
-    level: "Уровень",
-    chooseLevel: "Выберите уровень",
-    resultSections: "Баллы по разделам",
-    teacherFeedback: "Комментарий преподавателя",
-    notFound: "Код не найден",
-    footer: "Учимся сегодня, открываем возможности завтра.",
-    examTitle: "Ваши онлайн-экзамены",
-    startExam: "Начать экзамен",
-    resumeExam: "Продолжить экзамен",
-    submitExam: "Сдать экзамен",
-    confirmSubmitExam: "Вы уверены, что хотите сдать экзамен?",
-    examSubmitted: "Экзамен сдан. Ваш результат:",
-    question: "Вопрос",
-    answered: "Отвечено",
-    unanswered: "Без ответа",
-    correct: "Верно",
-    wrong: "Неверно",
-    timeLeft: "Осталось времени",
-    score: "Результат",
-    back: "Назад",
-    next: "Далее",
-    noExams: "Нет доступных экзаменов.",
-    examAlreadySubmitted: "Вы уже сдали этот экзамен. Для повторной попытки попросите администратора удалить результат.",
-  },
-} as const;
 const assessmentStatusLabels: Record<AssessmentStatus, string> = {
   incomplete: "بانتظار التقييم",
   awaiting_exam: "اكتملت درجات المعلم؛ بانتظار الاختبار التحريري",
@@ -365,16 +193,17 @@ const assessmentStatusLabels: Record<AssessmentStatus, string> = {
   promotion_pending: "مستوفٍ للشروط؛ الترقية بانتظار المعالجة",
   review_required: "يلزم مراجعة إعدادات الدرجات أو سجل الترقية",
 };
-export type Copy = (typeof copy)[Language];
 
 function App() {
-  const [language, setLanguage] = useState<Language>(
-    () => (localStorage.getItem("language") === "ru" ? "ru" : "ar"),
-  );
+  const [language, setLanguage] = useState<Language>(() => {
+    const saved = localStorage.getItem("language");
+    return isLanguage(saved) ? saved : "ar";
+  });
   const t = copy[language];
   useLayoutEffect(() => {
     localStorage.setItem("language", language);
     document.documentElement.lang = language;
+    document.title = copy[language].eyebrow;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
   return (
@@ -384,7 +213,10 @@ function App() {
         <main>
           <Routes>
             <Route path="/" element={<Home language={language} t={t} />} />
-            <Route path="/register" element={<Register t={t} />} />
+            <Route
+              path="/register"
+              element={<Register language={language} t={t} />}
+            />
             <Route path="/results" element={<Results t={t} />} />
             <Route path="/exams" element={<Exams t={t} />} />
             <Route path="/teacher" element={<TeacherAssessments />} />
@@ -405,7 +237,10 @@ function Home({ language, t }: { language: Language; t: Copy }) {
   useEffect(() => {
     fetch(`${apiBaseUrl}/core/videos/`)
       .then(readResponse)
-      .then((body) => setVideos(body as unknown as HomepageVideo[]))
+      .then((body) => {
+        if (!Array.isArray(body)) throw new Error();
+        setVideos(body);
+      })
       .catch(() => setVideoError(true));
   }, []);
   return (
@@ -468,8 +303,13 @@ function VideoSlider({
           dragStart.current = null;
           if (event.pointerType !== "mouse" || event.button !== 0) return;
           // Leave the native playback controls and seek bar alone.
-          const player = event.currentTarget.querySelector("article:not([inert]) video");
-          if (player && event.clientY < player.getBoundingClientRect().bottom - 70) {
+          const player = event.currentTarget.querySelector(
+            "article:not([inert]) video",
+          );
+          if (
+            player &&
+            event.clientY < player.getBoundingClientRect().bottom - 70
+          ) {
             dragStart.current = event.clientX;
           }
         }}
@@ -481,10 +321,15 @@ function VideoSlider({
         }}
       >
         {videos.map((video, index) => {
-          const title = video[`title_${language}`];
-          const description = video[`description_${language}`];
+          const title = video[`title_${language}`]?.trim() || video.title_ar;
+          const description =
+            video[`description_${language}`]?.trim() || video.description_ar;
           return (
-            <article className="video-card" key={video.id} inert={index !== active}>
+            <article
+              className="video-card"
+              key={video.id}
+              inert={index !== active}
+            >
               <video
                 controls
                 playsInline
@@ -493,8 +338,8 @@ function VideoSlider({
                 aria-label={title}
               />
               <div className="video-card-copy">
-                <h3>{title}</h3>
-                {description && <p>{description}</p>}
+                <h3 dir="auto">{title}</h3>
+                {description && <p dir="auto">{description}</p>}
               </div>
             </article>
           );
@@ -529,6 +374,7 @@ function Field({
   value,
   onChange,
   type = "text",
+  maxLength,
   required = false,
   disabled = false,
 }: {
@@ -536,6 +382,7 @@ function Field({
   value: string;
   onChange: (value: string) => void;
   type?: string;
+  maxLength?: number;
   required?: boolean;
   disabled?: boolean;
 }) {
@@ -549,34 +396,36 @@ function Field({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        maxLength={maxLength}
         required={required}
         disabled={disabled}
       />
     </label>
   );
 }
-function Register({ t }: { t: Copy }) {
+function Register({ t, language }: { t: Copy; language: Language }) {
   const [form, setForm] = useState({
     full_name: "",
     phone_number: "",
     address: "",
     passport_number: "",
     level_id: "",
-    preferred_language: "ar",
+    preferred_language: "",
   });
   const [levels, setLevels] = useState<LevelOption[]>([]);
-  const [state, setState] = useState({ loading: false, error: "", code: "" });
+  const [state, setState] = useState<{
+    loading: boolean;
+    error: "" | "failed" | "passportTaken" | "levelsFailed";
+    code: string;
+  }>({ loading: false, error: "", code: "" });
   useEffect(() => {
     fetch(`${apiBaseUrl}/students/levels/`)
       .then(readResponse)
-      .then((body) => setLevels(body as unknown as LevelOption[]))
-      .catch((error) =>
-        setState((value) => ({
-          ...value,
-          error:
-            error instanceof Error ? error.message : "Could not load levels.",
-        })),
-      );
+      .then((body) => {
+        if (!Array.isArray(body)) throw new Error();
+        setLevels(body);
+      })
+      .catch(() => setState((value) => ({ ...value, error: "levelsFailed" })));
   }, []);
   const update = (field: keyof typeof form, value: string) =>
     setForm({ ...form, [field]: value });
@@ -587,20 +436,26 @@ function Register({ t }: { t: Copy }) {
       const response = await fetch(`${apiBaseUrl}/students/register/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          preferred_language: form.preferred_language || language,
+        }),
       });
       const body = await readResponse(response);
-      if (!response.ok)
-        throw new Error(
-          Object.values(body).flat().map(String).join(" ") || "Request failed",
+      if (!response.ok) {
+        const duplicate = String(body.passport_number).includes(
+          "already exists",
         );
+        setState({
+          loading: false,
+          code: "",
+          error: duplicate ? "passportTaken" : "failed",
+        });
+        return;
+      }
       setState({ loading: false, error: "", code: String(body.student_code) });
-    } catch (error) {
-      setState({
-        loading: false,
-        error: error instanceof Error ? error.message : "Request failed",
-        code: "",
-      });
+    } catch {
+      setState({ loading: false, error: "failed", code: "" });
     }
   }
   if (state.code)
@@ -635,12 +490,14 @@ function Register({ t }: { t: Copy }) {
       <form className="student-form" onSubmit={submit}>
         <Field
           label={t.fullName}
+          maxLength={255}
           value={form.full_name}
           onChange={(value) => update("full_name", value)}
           required
         />
         <Field
           label={t.phone}
+          maxLength={20}
           value={form.phone_number}
           onChange={(value) => update("phone_number", value)}
           type="tel"
@@ -654,6 +511,7 @@ function Register({ t }: { t: Copy }) {
         />
         <Field
           label={t.passport}
+          maxLength={50}
           value={form.passport_number}
           onChange={(value) => update("passport_number", value)}
           required
@@ -676,16 +534,15 @@ function Register({ t }: { t: Copy }) {
         <label className="field">
           <span>{t.language}</span>
           <select
-            value={form.preferred_language}
+            value={form.preferred_language || language}
             onChange={(event) =>
               update("preferred_language", event.target.value)
             }
           >
-            <option value="ar">{t.arabic}</option>
-            <option value="ru">{t.russian}</option>
+            <LanguageOptions />
           </select>
         </label>
-        {state.error && <p className="form-error">{state.error}</p>}
+        {state.error && <p className="form-error">{t[state.error]}</p>}
         <button
           className="button primary submit-button"
           disabled={state.loading || !levels.length}
@@ -698,10 +555,15 @@ function Register({ t }: { t: Copy }) {
   );
 }
 function Results({ t }: { t: Copy }) {
+  const sectionLabels: Record<string, string> = {
+    التحريري: t.written,
+    "النشاط والإملاء": t.activity,
+    الشفوي: t.oral,
+  };
   const [code, setCode] = useState("");
   const [state, setState] = useState<{
     loading: boolean;
-    error: string;
+    error: "" | "notFound" | "failed";
     response: ResultResponse | null;
   }>({ loading: false, error: "", response: null });
   async function search(event: FormEvent) {
@@ -712,16 +574,23 @@ function Results({ t }: { t: Copy }) {
         `${apiBaseUrl}/results/${code.trim().toUpperCase()}/`,
       );
       const body = await readResponse(response);
-      if (!response.ok) throw new Error(String(body.message || t.notFound));
+      if (!response.ok) {
+        setState({
+          loading: false,
+          error: response.status === 404 ? "notFound" : "failed",
+          response: null,
+        });
+        return;
+      }
       setState({
         loading: false,
         error: "",
         response: body as unknown as ResultResponse,
       });
-    } catch (error) {
+    } catch {
       setState({
         loading: false,
-        error: error instanceof Error ? error.message : t.notFound,
+        error: "failed",
         response: null,
       });
     }
@@ -752,7 +621,7 @@ function Results({ t }: { t: Copy }) {
       </form>
       {state.error && (
         <div className="notice error-notice">
-          <p>{state.error}</p>
+          <p>{t[state.error]}</p>
         </div>
       )}
       {state.response && (
@@ -790,7 +659,7 @@ function Results({ t }: { t: Copy }) {
                 <div className="result-sections">
                   {result.sections.map((section) => (
                     <div className="result-section" key={section.name}>
-                      <span>{section.name}</span>
+                      <span>{sectionLabels[section.name] ?? section.name}</span>
                       <strong dir="ltr">
                         {section.score} / {section.max_score}
                       </strong>
@@ -808,7 +677,7 @@ function Results({ t }: { t: Copy }) {
           ) : (
             <div className="empty-result">
               <strong>{t.noResults}</strong>
-              <p>{state.response.message || t.noResultsBody}</p>
+              <p>{t.noResultsBody}</p>
             </div>
           )}
         </section>
@@ -821,7 +690,15 @@ function Exams({ t }: { t: Copy }) {
   const [exams, setExams] = useState<AvailableExam[] | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [selected, setSelected] = useState(0);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<
+    | ""
+    | "failed"
+    | "noLevel"
+    | "notFound"
+    | "examAlreadySubmitted"
+    | "noExams"
+    | "saveFailed"
+  >("");
   const [loading, setLoading] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const submissionStarted = useRef(false);
@@ -834,13 +711,19 @@ function Exams({ t }: { t: Copy }) {
         `${apiBaseUrl}/exams/?student_code=${encodeURIComponent(code.trim())}`,
       );
       const body = await readResponse(response);
-      if (!response.ok)
-        throw new Error(String(body.message || "Could not load exams."));
+      if (!response.ok) {
+        setError(
+          response.status === 404
+            ? "notFound"
+            : body.error === "student_level_required"
+              ? "noLevel"
+              : "failed",
+        );
+        return;
+      }
       setExams(body as unknown as AvailableExam[]);
-    } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Could not load exams.",
-      );
+    } catch {
+      setError("failed");
     } finally {
       setLoading(false);
     }
@@ -855,16 +738,21 @@ function Exams({ t }: { t: Copy }) {
         body: JSON.stringify({ student_code: code.trim() }),
       });
       const body = await readResponse(response);
-      if (!response.ok)
-        throw new Error(body.error === "exam_already_submitted"
-          ? t.examAlreadySubmitted
-          : String(body.message || "Could not start exam."));
+      if (!response.ok) {
+        if (body.error === "exam_already_submitted")
+          setError("examAlreadySubmitted");
+        else if (
+          body.error === "exam_closed" ||
+          body.error === "exam_not_available"
+        )
+          setError("noExams");
+        else setError("failed");
+        return;
+      }
       setAttempt(body as unknown as Attempt);
       setSelected(0);
-    } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Could not start exam.",
-      );
+    } catch {
+      setError("failed");
     } finally {
       setLoading(false);
     }
@@ -903,12 +791,12 @@ function Exams({ t }: { t: Copy }) {
           selected_choice_id: choiceId,
         }),
       },
-    );
-    if (!response.ok) {
-      const body = await readResponse(response);
-      setError(String(body.message || "Could not save answer."));
+    ).catch(() => null);
+    if (!response?.ok) {
+      setError("saveFailed");
       return;
     }
+    setError("");
     setAttempt({
       ...attempt,
       questions: attempt.questions.map((item) =>
@@ -941,14 +829,11 @@ function Exams({ t }: { t: Copy }) {
         },
       );
       const body = await readResponse(response);
-      if (!response.ok)
-        throw new Error(String(body.message || "Could not submit exam."));
+      if (!response.ok) throw new Error(t.failed);
       setAttempt(body as unknown as Attempt);
-    } catch (caught) {
+    } catch {
       submissionStarted.current = false;
-      setError(
-        caught instanceof Error ? caught.message : "Could not submit exam.",
-      );
+      setError("failed");
     } finally {
       setLoading(false);
     }
@@ -966,7 +851,8 @@ function Exams({ t }: { t: Copy }) {
                 <>
                   {t.score}{" "}
                   <bdi dir="ltr">
-                    {attempt.score} / {attempt.max_score} ({attempt.percentage}%)
+                    {attempt.score} / {attempt.max_score} ({attempt.percentage}
+                    %)
                   </bdi>
                 </>
               ) : (
@@ -1000,7 +886,7 @@ function Exams({ t }: { t: Copy }) {
         )}
         {error && (
           <div className="notice error-notice" role="alert">
-            <p>{error}</p>
+            <p>{t[error]}</p>
           </div>
         )}
         <div className="attempt-layout">
@@ -1029,7 +915,7 @@ function Exams({ t }: { t: Copy }) {
                 ? t.trueFalse
                 : t.multipleChoice}
             </p>
-            <h2>{question.question_text_snapshot}</h2>
+            <h2 dir="auto">{question.question_text_snapshot}</h2>
             <div className="choice-list">
               {question.choices.map((choice) => (
                 <button
@@ -1039,11 +925,13 @@ function Exams({ t }: { t: Copy }) {
                       : "choice"
                   }
                   disabled={attempt.status === "submitted"}
-                  aria-pressed={question.answer?.selected_choice_id === choice.id}
+                  aria-pressed={
+                    question.answer?.selected_choice_id === choice.id
+                  }
                   key={choice.id}
                   onClick={() => void answer(question, choice.id)}
                 >
-                  {choice.text}
+                  <bdi>{choice.text}</bdi>
                   {attempt.status === "submitted" &&
                     question.correct_answer?.choice_id === choice.id && (
                       <b> ✓</b>
@@ -1088,14 +976,14 @@ function Exams({ t }: { t: Copy }) {
               )}
               {attempt.status === "in_progress" &&
                 selected === attempt.questions.length - 1 && (
-                <button
-                  className="button primary"
-                  disabled={loading}
-                  onClick={() => void submit()}
-                >
-                  {t.submitExam}
-                </button>
-              )}
+                  <button
+                    className="button primary"
+                    disabled={loading}
+                    onClick={() => void submit()}
+                  >
+                    {t.submitExam}
+                  </button>
+                )}
             </div>
           </section>
         </div>
@@ -1132,38 +1020,40 @@ function Exams({ t }: { t: Copy }) {
       </form>
       {error && (
         <div className="notice error-notice">
-          <p>{error}</p>
+          <p>{t[error]}</p>
         </div>
       )}
       <div className="exam-list">
-        {exams?.length ? (
-          exams.map((exam) => (
-            <article className="exam-card" key={exam.id}>
-              <div className="exam-card-head">
-                <div>
-                  <h2>{exam.name}</h2>
-                  <p>
-                    {exam.level} · {exam.exam_date}
-                  </p>
+        {exams?.length
+          ? exams.map((exam) => (
+              <article className="exam-card" key={exam.id}>
+                <div className="exam-card-head">
+                  <div>
+                    <h2>{exam.name}</h2>
+                    <p>
+                      {exam.level} · {exam.exam_date}
+                    </p>
+                  </div>
+                  <strong>
+                    {exam.max_score}
+                    <small>{t.score}</small>
+                  </strong>
                 </div>
-                <strong>
-                  {exam.max_score}
-                  <small>{t.score}</small>
-                </strong>
+                <button
+                  className="arrow-link"
+                  onClick={() => void start(exam.id)}
+                >
+                  {t.startExam} <Icon name="arrow" />
+                </button>
+              </article>
+            ))
+          : exams &&
+            !loading &&
+            !error && (
+              <div className="empty-result">
+                <strong>{t.noExams}</strong>
               </div>
-              <button
-                className="arrow-link"
-                onClick={() => void start(exam.id)}
-              >
-                {t.startExam} <Icon name="arrow" />
-              </button>
-            </article>
-          ))
-        ) : exams && !loading && !error && (
-          <div className="empty-result">
-            <strong>{t.noExams}</strong>
-          </div>
-        )}
+            )}
       </div>
     </div>
   );

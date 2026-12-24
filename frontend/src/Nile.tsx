@@ -1,6 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import type { Copy, Language } from "./App";
+import {
+  copy,
+  languageNames,
+  isLanguage,
+  type Copy,
+  type Language,
+} from "./languages";
 import panorama from "./assets/nile.webp";
 import "./Nile.css";
 
@@ -67,11 +73,18 @@ type HeaderProps = {
   setLanguage: (language: Language) => void;
   t: Copy;
 };
+export function LanguageOptions() {
+  return Object.entries(languageNames).map(([code, name]) => (
+    <option key={code} value={code} lang={code} dir="auto">
+      {name}
+    </option>
+  ));
+}
+
 function Preferences({ language, setLanguage, t }: HeaderProps) {
   const [dark, setDark] = useState(
     () => localStorage.getItem("theme") === "dark",
   );
-  const other = language === "ar" ? "ru" : "ar";
   const themeLabel = dark ? t.light : t.dark;
   useLayoutEffect(() => {
     const theme = dark ? "dark" : "light";
@@ -80,14 +93,18 @@ function Preferences({ language, setLanguage, t }: HeaderProps) {
   }, [dark]);
   return (
     <div className="tools">
-      <button
-        className="language"
-        lang={other}
-        onClick={() => setLanguage(other)}
-      >
+      <label className="language">
         <Icon name="globe" />
-        {other === "ru" ? t.russian : t.arabic}
-      </button>
+        <select
+          aria-label={t.language}
+          value={language}
+          onChange={({ target }) => {
+            if (isLanguage(target.value)) setLanguage(target.value);
+          }}
+        >
+          <LanguageOptions />
+        </select>
+      </label>
       <button
         className="round theme"
         title={themeLabel}
@@ -179,21 +196,21 @@ export function Header(props: HeaderProps) {
 }
 
 const vocabulary = [
-  { id: "palm", ar: "نَخْلَة", ru: "Пальма" },
-  { id: "mosque", ar: "مَسْجِد", ru: "Мечеть" },
-  { id: "boat", ar: "قَارِب", ru: "Лодка" },
-];
+  { id: "palm", ar: "نَخْلَة" },
+  { id: "mosque", ar: "مَسْجِد" },
+  { id: "boat", ar: "قَارِب" },
+] as const;
 function Scene({ t }: { t: Copy }) {
   const [active, setActive] = useState<string | null>(null);
   return (
     <div className="scene">
       <img src={panorama} fetchPriority="high" alt={t.scene} />
-      {vocabulary.map(({ id, ar, ru }) => (
+      {vocabulary.map(({ id, ar }) => (
         <button
           key={id}
           className={`pin pin-${id}`}
           aria-expanded={active === id}
-          aria-label={`${ar} · ${ru}`}
+          aria-label={`${ar} · ${t[id]}`}
           onBlur={() => setActive(null)}
           onKeyDown={(e) => {
             if (e.key === "Escape") setActive(null);
@@ -202,7 +219,8 @@ function Scene({ t }: { t: Copy }) {
         >
           <Icon name="plus" />
           <span>
-            <b lang="ar">{ar}</b> · <bdi lang="ru">{ru}</bdi>
+            <b lang="ar">{ar}</b> ·{" "}
+            <bdi lang={t === copy.ar ? "ru" : undefined}>{t[id]}</bdi>
           </span>
         </button>
       ))}
