@@ -263,6 +263,8 @@ function Home({ language, t }: { language: Language; t: Copy }) {
   );
 }
 
+const slideDelayMs = 10_000;
+
 function VideoSlider({
   videos,
   language,
@@ -275,7 +277,24 @@ function VideoSlider({
   const track = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
   const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [autoSlide, setAutoSlide] = useState(true);
   const direction = language === "ar" ? -1 : 1;
+
+  useEffect(() => {
+    const row = track.current;
+    if (!row || videos.length < 2 || playing || !autoSlide) return;
+
+    const timer = window.setTimeout(() => {
+      const next = (active + 1) % videos.length;
+      row.scrollTo({
+        left: direction * next * row.clientWidth,
+        // Avoid scrolling backwards through intermediate videos on wrap.
+        behavior: next === 0 && videos.length > 2 ? "instant" : "auto",
+      });
+    }, slideDelayMs);
+    return () => window.clearTimeout(timer);
+  }, [active, autoSlide, direction, playing, videos.length]);
 
   function move(step: number) {
     const row = track.current;
@@ -336,6 +355,8 @@ function VideoSlider({
                 preload="metadata"
                 src={video.video_url}
                 aria-label={title}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
               />
               <div className="video-card-copy">
                 <h3 dir="auto">{title}</h3>
@@ -354,7 +375,7 @@ function VideoSlider({
           >
             <Icon name="arrow" />
           </button>
-          <span dir="ltr" aria-live="polite" aria-atomic="true">
+          <span dir="ltr" aria-live={autoSlide ? "off" : "polite"} aria-atomic="true">
             {active + 1} / {videos.length}
           </span>
           <button
@@ -363,6 +384,13 @@ function VideoSlider({
             onClick={() => move(1)}
           >
             <Icon name="arrow" />
+          </button>
+          <button
+            aria-label={autoSlide ? t.pauseSlides : t.resumeSlides}
+            title={autoSlide ? t.pauseSlides : t.resumeSlides}
+            onClick={() => setAutoSlide(!autoSlide)}
+          >
+            <Icon name={autoSlide ? "pause" : "play"} />
           </button>
         </div>
       )}
