@@ -1,16 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import {
-  BrowserRouter,
-  Link,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Header, Footer, NileHome, Icon } from "./Nile";
 import "./App.css";
-import logo from "./assets/bayt-al-arabia-logo.jpeg";
 
-type Language = "ar" | "ru";
+export type Language = "ar" | "ru";
 type AssessmentStatus =
   | "incomplete"
   | "awaiting_exam"
@@ -190,17 +184,31 @@ const copy = {
     home: "الرئيسية",
     register: "التسجيل",
     results: "النتائج",
-    teacher: "المعلم",
+    teacher: "بوابة المعلم",
     exams: "الاختبارات",
     arabic: "العربية",
     russian: "Русский",
-    eyebrow: "بوابتك إلى التعلّم",
-    hero: "نتيجتك.\nخطوتك التالية.",
-    heroBody:
-      "سجّل بياناتك مرة واحدة، واحتفظ برمزك الدائم للوصول إلى نتائج اختباراتك في أي وقت.",
+    navigation: "القائمة الرئيسية",
+    dark: "الوضع الداكن",
+    light: "الوضع الفاتح",
+    scene: "قارب على نهر النيل وقت الغروب",
+    eyebrow: "مركز بيت العربية لتعليم اللغة العربية",
+    hero: "تعلّم العربية",
+    accent: "بثقة وطلاقة",
+    heroBody: "سجّل مرة واحدة واحصل على رمزك الطلابي الدائم للوصول إلى اختباراتك ونتائجك في أي وقت.",
     start: "ابدأ التسجيل",
-    check: "تحقق من نتيجتك",
-    trust: "خدمة بسيطة، واضحة، ومصممة لتكون معك في كل خطوة.",
+    check: "تحقّق من نتيجتك",
+    services: "خدمات الطلاب",
+    cards: {
+      register: ["تسجيل طالب جديد", "أنشئ ملفك واحصل على رمزك الطلابي الدائم."],
+      exams: ["الاختبارات الإلكترونية", "اطّلع على اختباراتك المتاحة وابدأ الحل."],
+      results: ["نتائج الاختبارات", "راجع درجاتك وتفاصيل كل اختبار."],
+    },
+    codeInfo: "أدخل رمزك الطلابي المكوّن من ثمانية أرقام.",
+    searchExams: "عرض الاختبارات",
+    total: "المجموع النهائي",
+    trueFalse: "صح أم خطأ",
+    multipleChoice: "اختيار من متعدد",
     videosTitle: "شاهد وتعلّم",
     videosBody: "مقاطع مختارة تساعدك على الاقتراب من اللغة العربية كل يوم.",
     videosEmpty: "ستظهر المقاطع التعليمية هنا قريباً.",
@@ -261,18 +269,31 @@ const copy = {
     home: "Главная",
     register: "Регистрация",
     results: "Результаты",
-    teacher: "Учитель",
+    teacher: "Учителям",
     exams: "Экзамены",
     arabic: "العربية",
     russian: "Русский",
-    eyebrow: "Ваш путь к обучению",
-    hero: "Ваш результат.\nВаш следующий шаг.",
-    heroBody:
-      "Зарегистрируйтесь один раз и сохраните постоянный код для доступа к результатам экзаменов.",
-    start: "Начать регистрацию",
-    check: "Проверить результат",
-    trust:
-      "Простой и понятный сервис, который сопровождает вас на каждом шаге.",
+    navigation: "Главное меню",
+    dark: "Тёмная тема",
+    light: "Светлая тема",
+    scene: "Парусник на Ниле на закате",
+    eyebrow: "Центр арабского языка",
+    hero: "Арабский язык",
+    accent: "легко и уверенно",
+    heroBody: "Зарегистрируйтесь один раз и получите постоянный код для доступа к экзаменам и результатам.",
+    start: "Регистрация",
+    check: "Мои результаты",
+    services: "Сервисы для студентов",
+    cards: {
+      register: ["Новый студент", "Получите постоянный код студента."],
+      exams: ["Онлайн-экзамены", "Выберите доступный экзамен и начните."],
+      results: ["Ваши результаты", "Посмотрите оценки по разделам экзамена."],
+    },
+    codeInfo: "Введите восьмизначный код студента.",
+    searchExams: "Найти экзамены",
+    total: "Итоговая оценка",
+    trueFalse: "Верно или неверно",
+    multipleChoice: "Выбор ответа",
     videosTitle: "Смотрите и учитесь",
     videosBody:
       "Подборка видео, которая помогает каждый день быть ближе к арабскому языку.",
@@ -340,14 +361,14 @@ const assessmentStatusLabels: Record<AssessmentStatus, string> = {
   promotion_pending: "مستوفٍ للشروط؛ الترقية بانتظار المعالجة",
   review_required: "يلزم مراجعة إعدادات الدرجات أو سجل الترقية",
 };
-type Copy = (typeof copy)[Language];
+export type Copy = (typeof copy)[Language];
 
 function App() {
   const [language, setLanguage] = useState<Language>(
-    () => (localStorage.getItem("language") as Language) || "ar",
+    () => (localStorage.getItem("language") === "ru" ? "ru" : "ar"),
   );
   const t = copy[language];
-  useEffect(() => {
+  useLayoutEffect(() => {
     localStorage.setItem("language", language);
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
@@ -374,72 +395,6 @@ function App() {
   );
 }
 
-function Header({
-  language,
-  setLanguage,
-  t,
-}: {
-  language: Language;
-  setLanguage: (language: Language) => void;
-  t: Copy;
-}) {
-  const location = useLocation();
-  return (
-    <header className="site-header">
-      <Link className="brand" to="/">
-        <img src={logo} alt="بيت العربية" />
-        <span>
-          <strong>بيت العربية</strong>
-          <small>Arabic Language Center</small>
-        </span>
-      </Link>
-      <nav aria-label="Main navigation">
-        <Link className={location.pathname === "/" ? "active" : ""} to="/">
-          {t.home}
-        </Link>
-        <Link
-          className={location.pathname === "/register" ? "active" : ""}
-          to="/register"
-        >
-          {t.register}
-        </Link>
-        <Link
-          className={location.pathname === "/exams" ? "active" : ""}
-          to="/exams"
-        >
-          {t.exams}
-        </Link>
-        <Link
-          className={location.pathname === "/teacher" ? "active" : ""}
-          to="/teacher"
-        >
-          {t.teacher}
-        </Link>
-        <Link
-          className={location.pathname === "/results" ? "active" : ""}
-          to="/results"
-        >
-          {t.results}
-        </Link>
-      </nav>
-      <div className="language-switcher">
-        <button
-          className={language === "ar" ? "selected" : ""}
-          onClick={() => setLanguage("ar")}
-        >
-          {t.arabic}
-        </button>
-        <span>/</span>
-        <button
-          className={language === "ru" ? "selected" : ""}
-          onClick={() => setLanguage("ru")}
-        >
-          {t.russian}
-        </button>
-      </div>
-    </header>
-  );
-}
 function Home({ language, t }: { language: Language; t: Copy }) {
   const [videos, setVideos] = useState<HomepageVideo[]>([]);
   const [videoError, setVideoError] = useState(false);
@@ -452,58 +407,11 @@ function Home({ language, t }: { language: Language; t: Copy }) {
   const localized = (video: HomepageVideo, field: "title" | "description") =>
     languageValue(video, field, language);
   return (
-    <div className="page home-page">
-      <section className="hero-section">
-        <div className="hero-brand-panel">
-          <img src={logo} alt="بيت العربية - مركز اللغة العربية" />
-          <p>بيت العربية</p>
-          <span>Arabic Language Center</span>
-        </div>
-        <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="eyebrow-dot" />
-            {t.eyebrow}
-          </p>
-          <h1>
-            {t.hero.split("\n").map((line, index) => (
-              <span key={line} className={index ? "accent-line" : ""}>
-                {line}
-                <br />
-              </span>
-            ))}
-          </h1>
-          <p className="hero-body">{t.heroBody}</p>
-          <div className="hero-actions">
-            <Link className="button primary" to="/register">
-              {t.start}
-              <span>↗</span>
-            </Link>
-            <Link className="button text-button" to="/results">
-              {t.check}
-              <span>→</span>
-            </Link>
-          </div>
-        </div>
-        <div className="hero-visual" aria-hidden="true">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="orbit orbit-three" />
-          <div className="visual-core">
-            <img src={logo} alt="" />
-          </div>
-        </div>
-      </section>
-      <section className="trust-line">
-        <span className="line" />
-        <p>{t.trust}</p>
-        <span className="line" />
-      </section>
-      <section className="videos-section">
+    <div className="home-page">
+      <NileHome t={t} />
+      <section className="wrap videos-section">
         <div className="videos-heading">
-          <div>
-            <p className="eyebrow">{t.videosTitle}</p>
-            <h2>{t.videosTitle}</h2>
-          </div>
+          <h2>{t.videosTitle}</h2>
           <p>{t.videosBody}</p>
         </div>
         {videoError ? (
@@ -704,7 +612,7 @@ function Register({ t }: { t: Copy }) {
           disabled={state.loading || !levels.length}
         >
           {state.loading ? t.registering : t.submit}
-          <span>↗</span>
+          <Icon name="arrow" />
         </button>
       </form>
     </div>
@@ -744,12 +652,14 @@ function Results({ t }: { t: Copy }) {
       <div className="results-heading">
         <p className="eyebrow">{t.results}</p>
         <h1>{t.resultsTitle}</h1>
-        <p className="form-intro">{t.check}</p>
+        <p className="form-intro">{t.codeInfo}</p>
       </div>
       <form className="lookup-form" onSubmit={search}>
         <label className="field">
           <span>{t.code}</span>
           <input
+            inputMode="numeric"
+            dir="ltr"
             value={code}
             onChange={(event) => setCode(event.target.value)}
             placeholder={t.codeHint}
@@ -758,7 +668,7 @@ function Results({ t }: { t: Copy }) {
         </label>
         <button className="button primary" disabled={state.loading}>
           {state.loading ? t.searching : t.search}
-          <span>→</span>
+          <Icon name="arrow" />
         </button>
       </form>
       {state.error && (
@@ -791,7 +701,7 @@ function Results({ t }: { t: Copy }) {
                     <p>{result.level || result.exam_date}</p>
                   </div>
                   <div className="score">
-                    <strong>
+                    <strong dir="ltr">
                       {result.score}
                       <small> / {result.max_score}</small>
                     </strong>
@@ -802,15 +712,15 @@ function Results({ t }: { t: Copy }) {
                   {result.sections.map((section) => (
                     <div className="result-section" key={section.name}>
                       <span>{section.name}</span>
-                      <strong>
+                      <strong dir="ltr">
                         {section.score} / {section.max_score}
                       </strong>
                     </div>
                   ))}
                 </div>
                 <div className="result-total">
-                  <span>المجموع النهائي</span>
-                  <strong>
+                  <span>{t.total}</span>
+                  <strong dir="ltr">
                     {result.score} / {result.max_score} ({result.percentage}%)
                   </strong>
                 </div>
@@ -829,7 +739,7 @@ function Results({ t }: { t: Copy }) {
 }
 function Exams({ t }: { t: Copy }) {
   const [code, setCode] = useState("");
-  const [exams, setExams] = useState<AvailableExam[]>([]);
+  const [exams, setExams] = useState<AvailableExam[] | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [selected, setSelected] = useState(0);
   const [error, setError] = useState("");
@@ -973,9 +883,21 @@ function Exams({ t }: { t: Copy }) {
             <p className="eyebrow">{t.exams}</p>
             <h1>{attempt.exam_name}</h1>
             <p className="form-intro">
-              {attempt.status === "submitted"
-                ? `${t.score}: ${attempt.score} / ${attempt.max_score} (${attempt.percentage}%)`
-                : `${t.question} ${selected + 1} / ${attempt.questions.length}`}
+              {attempt.status === "submitted" ? (
+                <>
+                  {t.score}{" "}
+                  <bdi dir="ltr">
+                    {attempt.score} / {attempt.max_score} ({attempt.percentage}%)
+                  </bdi>
+                </>
+              ) : (
+                <>
+                  {t.question}{" "}
+                  <bdi dir="ltr">
+                    {selected + 1} / {attempt.questions.length}
+                  </bdi>
+                </>
+              )}
             </p>
           </div>
           {attempt.status === "in_progress" && (
@@ -992,7 +914,7 @@ function Exams({ t }: { t: Copy }) {
         {attempt.status === "submitted" && (
           <div className="notice success-notice" role="status">
             <strong>{t.examSubmitted}</strong>
-            <p>
+            <p dir="ltr">
               {attempt.score} / {attempt.max_score} ({attempt.percentage}%)
             </p>
           </div>
@@ -1014,6 +936,8 @@ function Exams({ t }: { t: Copy }) {
                       : ""
                 }
                 key={item.id}
+                aria-current={index === selected ? "step" : undefined}
+                aria-label={`${t.question} ${index + 1} · ${item.answer ? t.answered : t.unanswered}`}
                 onClick={() => setSelected(index)}
               >
                 {index + 1}
@@ -1023,8 +947,8 @@ function Exams({ t }: { t: Copy }) {
           <section className="attempt-question">
             <p className="result-label">
               {question.question_type_snapshot === "true_false"
-                ? "True / False"
-                : "Multiple choice"}
+                ? t.trueFalse
+                : t.multipleChoice}
             </p>
             <h2>{question.question_text_snapshot}</h2>
             <div className="choice-list">
@@ -1036,6 +960,7 @@ function Exams({ t }: { t: Copy }) {
                       : "choice"
                   }
                   disabled={attempt.status === "submitted"}
+                  aria-pressed={question.answer?.selected_choice_id === choice.id}
                   key={choice.id}
                   onClick={() => void answer(question, choice.id)}
                 >
@@ -1103,19 +1028,27 @@ function Exams({ t }: { t: Copy }) {
       <div className="form-heading">
         <p className="eyebrow">{t.exams}</p>
         <h1>{t.examTitle}</h1>
-        <p className="form-intro">{t.code}</p>
+        <p className="form-intro">{t.codeInfo}</p>
       </div>
       <form className="lookup-form exam-lookup-form" onSubmit={loadExams}>
         <label className="field">
           <span>{t.code}</span>
           <input
+            inputMode="numeric"
+            dir="ltr"
+            placeholder={t.codeHint}
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            disabled={loading}
+            onChange={(event) => {
+              setCode(event.target.value);
+              setExams(null);
+              setError("");
+            }}
             required
           />
         </label>
         <button className="button primary" disabled={loading}>
-          {loading ? t.searching : t.search}
+          {loading ? t.searching : t.searchExams}
         </button>
       </form>
       {error && (
@@ -1124,7 +1057,7 @@ function Exams({ t }: { t: Copy }) {
         </div>
       )}
       <div className="exam-list">
-        {exams.length ? (
+        {exams?.length ? (
           exams.map((exam) => (
             <article className="exam-card" key={exam.id}>
               <div className="exam-card-head">
@@ -1143,11 +1076,11 @@ function Exams({ t }: { t: Copy }) {
                 className="arrow-link"
                 onClick={() => void start(exam.id)}
               >
-                {t.startExam} <span>→</span>
+                {t.startExam} <Icon name="arrow" />
               </button>
             </article>
           ))
-        ) : (
+        ) : exams && !loading && !error && (
           <div className="empty-result">
             <strong>{t.noExams}</strong>
           </div>
@@ -1269,8 +1202,8 @@ function TeacherAssessments() {
     return (
       <div className="page form-page teacher-page">
         <div className="form-heading">
-          <p className="eyebrow">{copy.ar.teacher}</p>
-          <h1>بوابة المعلم.</h1>
+          <p className="eyebrow">بيت العربية</p>
+          <h1>{copy.ar.teacher}</h1>
         </div>
         <form className="teacher-login-form" onSubmit={showSignup ? signup : login}>
           <Field
@@ -2302,13 +2235,4 @@ function ExamManagement() {
   );
 }
 
-function Footer({ t }: { t: Copy }) {
-  return (
-    <footer>
-      <span>بيت العربية / 2026</span>
-      <p>{t.footer}</p>
-      <span>AR · RU</span>
-    </footer>
-  );
-}
 export default App;
