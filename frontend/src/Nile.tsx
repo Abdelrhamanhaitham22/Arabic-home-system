@@ -11,8 +11,6 @@ import panorama from "./assets/nile.webp";
 import "./Nile.css";
 
 const paths = {
-  pause: "M8 5v14M16 5v14",
-  play: "M6 4v16l13-8Z",
   sun: "M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
   moon: "M21 13A9 9 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z",
   globe:

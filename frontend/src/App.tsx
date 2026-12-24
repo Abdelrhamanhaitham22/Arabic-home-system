@@ -278,12 +278,11 @@ function VideoSlider({
   const dragStart = useRef<number | null>(null);
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [autoSlide, setAutoSlide] = useState(true);
   const direction = language === "ar" ? -1 : 1;
 
   useEffect(() => {
     const row = track.current;
-    if (!row || videos.length < 2 || playing || !autoSlide) return;
+    if (!row || videos.length < 2 || playing) return;
 
     const timer = window.setTimeout(() => {
       const next = (active + 1) % videos.length;
@@ -294,7 +293,7 @@ function VideoSlider({
       });
     }, slideDelayMs);
     return () => window.clearTimeout(timer);
-  }, [active, autoSlide, direction, playing, videos.length]);
+  }, [active, direction, playing, videos.length]);
 
   function move(step: number) {
     const row = track.current;
@@ -357,6 +356,7 @@ function VideoSlider({
                 aria-label={title}
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
+                onEnded={() => setPlaying(false)}
               />
               <div className="video-card-copy">
                 <h3 dir="auto">{title}</h3>
@@ -375,7 +375,7 @@ function VideoSlider({
           >
             <Icon name="arrow" />
           </button>
-          <span dir="ltr" aria-live={autoSlide ? "off" : "polite"} aria-atomic="true">
+          <span dir="ltr">
             {active + 1} / {videos.length}
           </span>
           <button
@@ -384,13 +384,6 @@ function VideoSlider({
             onClick={() => move(1)}
           >
             <Icon name="arrow" />
-          </button>
-          <button
-            aria-label={autoSlide ? t.pauseSlides : t.resumeSlides}
-            title={autoSlide ? t.pauseSlides : t.resumeSlides}
-            onClick={() => setAutoSlide(!autoSlide)}
-          >
-            <Icon name={autoSlide ? "pause" : "play"} />
           </button>
         </div>
       )}
