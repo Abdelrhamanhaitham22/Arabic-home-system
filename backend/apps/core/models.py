@@ -17,8 +17,12 @@ def validate_video_size(uploaded_file):
 class HomepageVideo(models.Model):
     title_ar = models.CharField(max_length=200)
     title_ru = models.CharField(max_length=200)
+    title_en = models.CharField(max_length=200, blank=True)
+    title_fr = models.CharField(max_length=200, blank=True)
     description_ar = models.TextField(blank=True)
     description_ru = models.TextField(blank=True)
+    description_en = models.TextField(blank=True)
+    description_fr = models.TextField(blank=True)
     video = models.FileField(
         upload_to="homepage/videos/",
         validators=[

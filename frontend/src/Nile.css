@@ -3,7 +3,7 @@
   height: 1.3em;
   flex: none;
 }
-:lang(ru):is(.i-arrow, .i-up) {
+html[dir="ltr"] :is(.i-arrow, .i-up) {
   transform: scaleX(-1);
 }
 .wrap {
@@ -97,8 +97,17 @@ nav a:hover:after {
 .tools {
   gap: 22px;
 }
+.language select {
+  cursor: pointer;
+  background: var(--surface);
+  border: 0;
+  min-height: 40px;
+  padding: 0;
+}
 .language {
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   min-height: 40px;
 }
 .round,
@@ -470,15 +479,15 @@ nav a:hover:after {
   background: #ffffff85;
   border-color: #183e4038;
 }
-:lang(ru) .lead {
+html[dir="ltr"] .lead {
   justify-content: flex-end;
 }
-:lang(ru) .panorama h1 {
+html[dir="ltr"] .panorama h1 {
   font-size: clamp(40px, 4vw, 64px);
   letter-spacing: -0.045em;
   line-height: 1.12;
 }
-:lang(ru) .panorama em svg {
+html[dir="ltr"] .panorama em svg {
   bottom: -12%;
 }
 .pin {
@@ -661,7 +670,7 @@ nav a:hover:after {
     margin: 8px 0 19px;
     font-size: clamp(43px, 9vw, 62px);
   }
-  :lang(ru) .panorama h1 {
+  html[dir="ltr"] .panorama h1 {
     font-size: clamp(31px, 7vw, 44px);
   }
   .scene {
@@ -673,7 +682,7 @@ nav a:hover:after {
     align-self: flex-end;
     flex: none;
   }
-  :lang(ru) .scene {
+  html[dir="ltr"] .scene {
     align-self: flex-start;
   }
   .scene:after {

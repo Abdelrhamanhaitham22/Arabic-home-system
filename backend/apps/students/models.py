@@ -5,7 +5,7 @@ from .services import generate_student_code
 
 
 class Student(models.Model):
-    LANGUAGE_CHOICES = [("ar", "العربية"), ("ru", "Русский")]
+    LANGUAGE_CHOICES = [("ar", "العربية"), ("ru", "Русский"), ("en", "English"), ("fr", "Français")]
 
     student_code = models.CharField(
         max_length=8,

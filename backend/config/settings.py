@@ -100,7 +100,7 @@ else:
     }
 
 LANGUAGE_CODE = "ar"
-LANGUAGES = [("ar", "Arabic"), ("ru", "Russian")]
+LANGUAGES = [("ar", "Arabic"), ("ru", "Russian"), ("en", "English"), ("fr", "French")]
 TIME_ZONE = "Africa/Cairo"
 USE_I18N = True
 USE_TZ = True

@@ -9,7 +9,8 @@ class HomepageVideoSerializer(serializers.ModelSerializer):
     class Meta:
         model = HomepageVideo
         fields = (
-            "id", "title_ar", "title_ru", "description_ar", "description_ru",
+            "id", "title_ar", "title_ru", "title_en", "title_fr",
+            "description_ar", "description_ru", "description_en", "description_fr",
             "video_url", "order",
         )
 

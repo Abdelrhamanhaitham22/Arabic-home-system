@@ -19,6 +19,10 @@ class HomepageVideoTests(TestCase):
             title_ru="Урок приветствия",
             description_ar="تعلم التحية بالعربية.",
             description_ru="Учите приветствия на арабском.",
+            title_en="Greetings",
+            title_fr="Les salutations",
+            description_en="Learn to greet people in Arabic.",
+            description_fr="Apprenez à saluer en arabe.",
             video=SimpleUploadedFile("lesson.mp4", b"video"),
             order=2,
         )
@@ -37,6 +41,8 @@ class HomepageVideoTests(TestCase):
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]["id"], self.active_video.id)
         self.assertEqual(response.data[0]["title_ru"], "Урок приветствия")
+        for field in ("title_en", "title_fr", "description_en", "description_fr"):
+            self.assertEqual(response.data[0][field], getattr(self.active_video, field))
         self.assertIn("/media/homepage/videos/lesson", response.data[0]["video_url"])
 
     def test_video_size_limit_rejects_large_uploads(self):
