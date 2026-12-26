@@ -57,7 +57,7 @@ class StudentPromotionRoster(Student):
 
 
 class StudentPromotion(models.Model):
-    student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="promotions")
+    student = models.ForeignKey("students.Student", on_delete=models.CASCADE, related_name="promotions")
     source_attempt = models.OneToOneField(
         "attempts.ExamAttempt",
         on_delete=models.SET_NULL,

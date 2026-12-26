@@ -345,6 +345,24 @@ class StudentPromotionTests(TestCase):
         self.assertEqual(StudentPromotion.objects.get().percentage, Decimal("50.00"))
         self.assertEqual(StudentPromotion.objects.get().total_score, Decimal("100.00"))
 
+    def test_admin_can_delete_promotion_only_with_its_student(self):
+        self.make_assessment()
+        promote_student_from_attempt(self.make_attempt().pk)
+        promotion = StudentPromotion.objects.get(student=self.student)
+        self.client.force_login(get_user_model().objects.create_superuser(username="admin"))
+
+        response = self.client.post(
+            f"/admin/students/studentpromotion/{promotion.pk}/delete/", {"post": "yes"}
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(StudentPromotion.objects.filter(pk=promotion.pk).exists())
+
+        url = f"/admin/students/student/{self.student.pk}/delete/"
+        self.assertContains(self.client.get(url), 'name="post"')
+        self.assertEqual(self.client.post(url, {"post": "yes"}).status_code, 302)
+        self.assertFalse(Student.objects.filter(pk=self.student.pk).exists())
+        self.assertFalse(StudentPromotion.objects.filter(pk=promotion.pk).exists())
+
     def test_below_fifty_percent_does_not_promote(self):
         attempt = self.make_attempt(Decimal("51"))
         self.make_assessment(Decimal("24"), Decimal("24.99"))
