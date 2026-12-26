@@ -46,6 +46,12 @@ class StudentAdmin(admin.ModelAdmin):
     action_form = StudentLevelAssignmentForm
     actions = ("assign_selected_students_to_level", "assign_selected_students_to_exam")
 
+    def get_deleted_objects(self, objs, request):
+        deleted, counts, permissions, protected = super().get_deleted_objects(objs, request)
+        # Promotion history may only be removed as part of deleting its student.
+        permissions.discard(StudentPromotion._meta.verbose_name)
+        return deleted, counts, permissions, protected
+
     @admin.action(description="Assign selected students to the chosen level")
     def assign_selected_students_to_level(self, request, queryset):
         target_level_id = request.POST.get("target_level")
